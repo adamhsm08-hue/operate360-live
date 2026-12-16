@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PickingTable } from "@/components/picking-table";
 import { PlanBadge } from "@/components/plan-badge";
+import { PrintButton } from "@/components/print-button";
 import { assignGangAction, deleteJobAction, simulateTmp360ApprovalAction, unassignGangAction } from "@/app/actions";
 import { getTenant } from "@/lib/auth";
 import { hasDatabase } from "@/lib/env";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { jobPlanStatus, latestPlan } from "@/lib/plan-status";
 import { getJob, listGangs } from "@/lib/repo";
-import { Tmp360Service } from "@/lib/tmp360-service";
+import { Tmp360Service } from "@/services/tmp360";
 
 export default async function JobDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -39,13 +41,13 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
         </div>
         <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
           <a className="btn btn-hivis" href={launchUrl} target="_blank" rel="noreferrer">
-            Design in TMP360 Pro
+            Launch TMP360 Pro
           </a>
           <Link className="btn" href={`/jobs/${job.id}/edit`}>
             Edit
           </Link>
-          <Link className="btn" href={`/picking/${job.id}`}>
-            Picking list
+          <Link className="btn" href={`/picking/${job.id}/van`}>
+            Van load list
           </Link>
         </div>
       </div>
@@ -100,6 +102,34 @@ export default async function JobDetailPage({ params }: { params: Promise<{ id: 
             </form>
           ) : null}
         </article>
+      </section>
+
+      <section className="panel" style={{ marginTop: "1rem" }}>
+        <div className="ops-top" style={{ marginBottom: "0.75rem" }}>
+          <div>
+            <p className="ops-kicker">Depot picking list</p>
+            <h2>Live equipment schedule</h2>
+            <p style={{ color: "var(--muted)" }}>
+              Generated from TMP360 Pro when a plan is approved. Tick lines as the warehouse picks them.
+            </p>
+          </div>
+          <div className="no-print" style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            <PrintButton label="Print picking list" />
+            <Link className="btn" href={`/picking/${job.id}`}>
+              Full depot page
+            </Link>
+          </div>
+        </div>
+        <p>
+          Gang:{" "}
+          {job.assignments
+            .map(
+              (row) =>
+                `${row.gang.callsign} (${row.gang.vehicles.map((v) => v.registration).join(", ") || "no vehicle"})`,
+            )
+            .join(" · ") || "Unassigned"}
+        </p>
+        <PickingTable items={job.pickingItems} mode="depot" />
       </section>
 
       <section className="panel" style={{ marginTop: "1rem" }}>

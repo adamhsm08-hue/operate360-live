@@ -41,7 +41,8 @@ npx tsx prisma/seed.ts
 
 ## TMP360 Pro
 
-- Every job page has **Design in TMP360 Pro**, which deep-links with `externalJobId`, postcode, and job reference.
+- Every job page has **Launch TMP360 Pro**, which deep-links with `externalJobId`, postcode, and job reference, plus a live depot picking list on the same page.
+- Full product notes: [SPEC.md](./SPEC.md).
 - Designer approval posts to `POST /api/webhooks/tmp360` with an HMAC-SHA256 signature.
 - `plan.approved` upserts the TM plan and replaces picking items from `equipmentSchedule`.
 
