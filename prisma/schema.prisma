@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PlanStatus {
+  NO_PLAN
+  DRAFT
+  APPROVED
+  REVISION_REQUIRED
+}
+
+enum LantraModule {
+  M1
+  M2
+  M3
+  M4
+  M5
+  M6
+  M7
+}
+
+model Organization {
+  id         String      @id @default(cuid())
+  clerkOrgId String      @unique
+  name       String
+  jobs       Job[]
+  operatives Operative[]
+  vehicles   Vehicle[]
+  gangs      Gang[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+}
+
+model Job {
+  id               String         @id @default(cuid())
+  organizationId   String
+  organization     Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  reference        String
+  clientName       String
+  postcode         String
+  streetName       String
+  usrn             String?
+  startDate        DateTime
+  endDate          DateTime
+  speedLimitMph    Int?
+  status           String         @default("SCHEDULED")
+  tmPlans          TmPlan[]
+  pickingItems     PickingItem[]
+  assignments      Dispatch[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  @@unique([organizationId, reference])
+  @@index([organizationId])
+}
+
+model TmPlan {
+  id           String     @id @default(cuid())
+  jobId        String
+  job          Job        @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  tmp360PlanId String     @unique
+  revision     Int        @default(1)
+  status       PlanStatus @default(DRAFT)
+  pdfUrl       String?
+  signedOffBy  String?
+  signedOffAt  DateTime?
+  signalPhases Int?
+  createdAt    DateTime   @default(now())
+}
+
+model PickingItem {
+  id             String  @id @default(cuid())
+  jobId          String
+  job            Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  tsrgdCode      String
+  description    String
+  quantity       Int
+  pickedQuantity Int     @default(0)
+  isChecked      Boolean @default(false)
+  vanLoaded      Boolean @default(false)
+}
+
+model Operative {
+  id             String         @id @default(cuid())
+  organizationId String
+  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  phone          String?
+  lantraModules  LantraModule[]
+  gangId         String?
+  gang           Gang?          @relation(fields: [gangId], references: [id], onDelete: SetNull)
+  createdAt      DateTime       @default(now())
+
+  @@index([organizationId])
+}
+
+model Vehicle {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  registration   String
+  vehicleType    String
+  gangId         String?
+  gang           Gang?        @relation(fields: [gangId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+
+  @@unique([organizationId, registration])
+  @@index([organizationId])
+}
+
+model Gang {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  callsign       String
+  operatives     Operative[]
+  vehicles       Vehicle[]
+  assignments    Dispatch[]
+  createdAt      DateTime     @default(now())
+
+  @@unique([organizationId, callsign])
+  @@index([organizationId])
+}
+
+model Dispatch {
+  id         String   @id @default(cuid())
+  jobId      String
+  job        Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  gangId     String
+  gang       Gang     @relation(fields: [gangId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+  notes      String?
+
+  @@unique([jobId, gangId])
+}

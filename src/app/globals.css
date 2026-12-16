@@ -1,0 +1,378 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #10151c;
+  --bg-raised: #18202b;
+  --bg-panel: #1e2836;
+  --line: #3a4658;
+  --text: #f4efe4;
+  --muted: #b7c0cc;
+  --hivis: #f5d000;
+  --hivis-ink: #1a1400;
+  --orange: #ff6b1a;
+  --ok: #1f9d55;
+  --danger: #d7263d;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-raised: var(--bg-raised);
+  --color-panel: var(--bg-panel);
+  --color-line: var(--line);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-hivis: var(--hivis);
+  --color-orange: var(--orange);
+  --font-sans: var(--font-source);
+  --font-display: var(--font-barlow);
+  --font-mono: var(--font-plex);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  background:
+    linear-gradient(180deg, rgba(245, 208, 0, 0.05), transparent 180px),
+    var(--bg);
+  color: var(--text);
+  font-family: var(--font-source), "Segoe UI", sans-serif;
+}
+
+a {
+  color: inherit;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.ops-shell {
+  min-height: 100vh;
+}
+
+.ops-grid {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+.ops-rail {
+  background: #0c1016;
+  border-right: 1px solid var(--line);
+  padding: 1.25rem 0.9rem 6rem;
+}
+
+.ops-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0 0.5rem 1.25rem;
+  border-bottom: 3px solid var(--hivis);
+  margin-bottom: 1rem;
+}
+
+.ops-brand strong {
+  font-family: var(--font-barlow), sans-serif;
+  font-size: 1.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.ops-brand span {
+  color: var(--hivis);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.ops-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 0.75rem;
+  margin-bottom: 0.25rem;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.ops-nav a[aria-current="page"] {
+  color: var(--hivis-ink);
+  background: var(--hivis);
+  border-left-color: var(--orange);
+}
+
+.ops-main {
+  min-width: 0;
+  padding: 1.25rem 1.25rem 6.5rem;
+}
+
+.ops-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.ops-kicker {
+  color: var(--hivis);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-barlow), sans-serif;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  margin: 0.15rem 0 0;
+}
+
+.panel {
+  background: var(--bg-panel);
+  border: 1px solid var(--line);
+  padding: 1rem;
+}
+
+.stat-grid,
+.card-grid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.stat-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.card-grid {
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+}
+
+.stat strong {
+  display: block;
+  font-family: var(--font-barlow), sans-serif;
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+table.ops-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+table.ops-table th,
+table.ops-table td {
+  text-align: left;
+  padding: 0.75rem 0.6rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+table.ops-table th {
+  color: var(--muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 0.95rem;
+  border: 1px solid var(--line);
+  background: var(--bg-raised);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-hivis {
+  background: var(--hivis);
+  color: var(--hivis-ink);
+  border-color: var(--hivis);
+}
+
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: white;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.field label {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.field input,
+.field select,
+.field textarea {
+  min-height: 44px;
+  background: #10151c;
+  color: var(--text);
+  border: 1px solid var(--line);
+  padding: 0.5rem 0.7rem;
+}
+
+.banner {
+  background: #2a2208;
+  border: 1px solid var(--hivis);
+  color: var(--hivis);
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bottom-nav {
+  display: none;
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  .print-only {
+    display: inline;
+  }
+}
+
+.lantra {
+  display: inline-flex;
+  min-width: 2rem;
+  justify-content: center;
+  background: #0c1016;
+  border: 1px solid var(--hivis);
+  color: var(--hivis);
+  font-family: var(--font-plex), monospace;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.3rem;
+  margin-right: 0.25rem;
+}
+
+@media (max-width: 900px) {
+  .ops-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ops-rail {
+    display: none;
+  }
+
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bottom-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #0c1016;
+    border-top: 3px solid var(--hivis);
+    z-index: 20;
+  }
+
+  .bottom-nav a {
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .bottom-nav a[aria-current="page"] {
+    color: var(--hivis-ink);
+    background: var(--hivis);
+  }
+}
+
+@media print {
+  body {
+    background: white;
+    color: black;
+  }
+
+  .ops-rail,
+  .bottom-nav,
+  .no-print,
+  .banner {
+    display: none !important;
+  }
+
+  .ops-grid,
+  .ops-main {
+    display: block;
+    padding: 0;
+  }
+
+  .panel {
+    border: none;
+    background: white;
+    color: black;
+    padding: 0;
+  }
+
+  table.ops-table th,
+  table.ops-table td {
+    border-bottom: 1px solid #222;
+    color: black;
+  }
+}
