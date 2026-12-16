@@ -437,7 +437,7 @@ export async function ingestTmp360Payload(payload: Tmp360WebhookPayload): Promis
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
     demoJob.tmPlans = [...demoJob.tmPlans.filter((plan) => plan.tmp360PlanId !== payload.tmp360PlanId), record];
-    if (payload.event === "plan.approved") {
+    if (payload.event === "plan.approved" || payload.equipmentSchedule.length > 0) {
       demoJob.pickingItems = payload.equipmentSchedule.map((item, index) => ({
         id: newId(`item${index}`),
         jobId: demoJob.id,
@@ -477,18 +477,22 @@ export async function ingestTmp360Payload(payload: Tmp360WebhookPayload): Promis
     },
   });
 
-  if (payload.event === "plan.approved") {
-    await prisma.pickingItem.deleteMany({ where: { jobId: job.id } });
-    if (payload.equipmentSchedule.length > 0) {
-      await prisma.pickingItem.createMany({
-        data: payload.equipmentSchedule.map((item) => ({
-          jobId: job.id,
-          tsrgdCode: item.tsrgdCode,
-          description: item.description,
-          quantity: item.quantity,
-        })),
-      });
-    }
+  if (payload.event === "plan.approved" || payload.equipmentSchedule.length > 0) {
+    await prisma.$transaction([
+      prisma.pickingItem.deleteMany({ where: { jobId: job.id } }),
+      ...(payload.equipmentSchedule.length > 0
+        ? [
+            prisma.pickingItem.createMany({
+              data: payload.equipmentSchedule.map((item) => ({
+                jobId: job.id,
+                tsrgdCode: item.tsrgdCode,
+                description: item.description,
+                quantity: item.quantity,
+              })),
+            }),
+          ]
+        : []),
+    ]);
   }
 
   const updated = await prisma.job.findUniqueOrThrow({ where: { id: job.id }, include: jobInclude });

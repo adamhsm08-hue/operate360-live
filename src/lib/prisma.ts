@@ -9,3 +9,13 @@ export function getPrisma(): PrismaClient {
   globalForPrisma.prisma ??= new PrismaClient();
   return globalForPrisma.prisma;
 }
+
+/** Lazy Prisma client for route handlers that already checked DATABASE_URL. */
+export const prisma = new Proxy({} as PrismaClient, {
+  get(_target, prop, receiver) {
+    const client = getPrisma();
+    const value = Reflect.get(client, prop, receiver);
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});
+
